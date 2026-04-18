@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Todo App</title>
+</head>
+<body>
+
+<h2>Todo App</h2>
+
+<input id="taskInput" placeholder="Enter task">
+<button onclick="addTask()">Add</button>
+
+<ul id="taskList"></ul>
+
+<script>
+const API = "http://192.168.31.31:5000";
+
+// Add task
+function addTask() {
+  const title = document.getElementById("taskInput").value;
+
+  fetch(API + "/tasks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title })
+  }).then(() => {
+    document.getElementById("taskInput").value = "";
+    getTasks();
+  });
+}
+
+// Get tasks
+function getTasks() {
+  fetch(API + "/tasks")
+    .then(res => res.json())
+    .then(data => {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      data.forEach(task => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${task.title}
+          <button onclick="deleteTask('${task.id}')">Delete</button>
+        `;
+        list.appendChild(li);
+      });
+    });
+}
+
+// Delete task
+function deleteTask(id) {
+  fetch(API + "/tasks/" + id, {
+    method: "DELETE"
+  }).then(() => getTasks());
+}
+
+// Load tasks initially
+getTasks();
+</script>
+
+</body>
+</html>
